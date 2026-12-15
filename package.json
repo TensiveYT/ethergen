@@ -1,0 +1,10 @@
+{
+    "type": "module",
+    "devDependencies": {
+        "@types/bun": "^1.4.5"
+    },
+    "dependencies": {
+        "@minecraft/server": "2.13.0-beta.1.26.70-stable",
+        "@minecraft/server-ui": "2.5.0-beta.1.26.70-stable"
+    }
+}

@@ -1,0 +1,65 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "§i[§fBP§i]§f §e§lEtherGen§r",
+        "description": "filler skygen world because I haven’t hosted in a while",
+        "uuid": "40fca5aa-7366-4596-8bee-76b0aebf4ee1",
+        "version": [
+            0,
+            1,
+            0
+        ],
+        "min_engine_version": [
+            1,
+            26,
+            70
+        ]
+    },
+    "modules": [
+        {
+            "description": "v0.1.0",
+            "type": "data",
+            "uuid": "a72b76b0-67c0-4fc9-926d-2f66c02711a7",
+            "version": [
+                0,
+                1,
+                0
+            ]
+        },
+        {
+            "description": "v0.1.0",
+            "type": "script",
+            "uuid": "568ebd61-949a-4623-a6ba-20061cfa8810",
+            "version": [
+                0,
+                1,
+                0
+            ],
+            "entry": "scripts/EtherGen/index.js"
+        }
+    ],
+    "dependencies": [
+        {
+            "module_name": "@minecraft/server",
+            "version": "2.13.0-beta"
+        },
+        {
+            "module_name": "@minecraft/server-ui",
+            "version": "2.5.0-beta"
+        },
+		{
+			"uuid": "f88c8769-3f69-4b83-a855-7e29e7a8e473",
+			"version": [
+				1,
+				5,
+				0
+			]
+		}
+    ],
+    "metadata": {
+        "authors": [
+            "King Tensive"
+        ],
+        "url": "https://www.youtube.com/@TensiveYT"
+    }
+}
