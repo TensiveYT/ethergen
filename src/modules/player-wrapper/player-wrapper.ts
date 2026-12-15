@@ -250,8 +250,6 @@ export const playerWrapper = new class PlayerWrapper {
 
 			// remove the ticking area that was just created
 			world.tickingAreaManager.removeTickingArea(area)
-
-			
 		}
 
 		// remove the `generators` object from this wrapped player object

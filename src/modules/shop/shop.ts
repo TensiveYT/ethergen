@@ -17,6 +17,9 @@ import { ChestFormData } from '../../packages/chest-ui/forms.js'
 import * as util from '../util/util.js'
 
 /* code */
+/**
+ * All of the available shop items.
+ */
 export const shopItems: Record<ShopCategoryIdentifier, ShopItem[]> = {
 	food: [
 		{
@@ -128,6 +131,9 @@ export const shopItems: Record<ShopCategoryIdentifier, ShopItem[]> = {
 	]
 }
 
+/**
+ * Information about shop categories.
+ */
 export const CATEGORY_INFO: Record<ShopCategoryIdentifier, { name: string, description: string, texture: string }> = {
 	food: {
 		name: 'Food',
@@ -151,18 +157,32 @@ export const CATEGORY_INFO: Record<ShopCategoryIdentifier, { name: string, descr
 	}
 }
 
+/**
+ * Retrieve all of the item stocks from the world's dynamic properties.
+ */
 export function retrieveStocks() {
+	// for every shop item category...
 	for (let category in shopItems) {
+		// for every item in this category...
 		for (let item of shopItems[category as ShopCategoryIdentifier]) {
+			// set this item's stock to the dynamic property's stock
 			item.stock = world.getDynamicProperty(`eg:shop.${category}.${item.item}.stock`) as number ?? item.defaultStock
 		}
 	}
 }
 
+/**
+ * Reset all of the shop's item stocks and costs.
+ */
 export function reset() {
+	// for every shop item category...
 	for (let category in shopItems) {
+		// for every item in this category...
 		for (let item of shopItems[category as ShopCategoryIdentifier]) {
+			// set this item's stock to the default
 			item.stock = item.defaultStock
+
+			// set the dynamic property's stock to the default
 			world.setDynamicProperty(`eg:shop.${category}.${item.item}.stock`, item.defaultStock)
 		}
 	}

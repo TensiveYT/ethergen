@@ -35,26 +35,32 @@ export const COMMANDS: Record<CommandCategoryIdentifier, Command[]> = {
 				]
 			},
 			function: (origin, command): CustomCommandResult => {
+				// get entity who ran this command
 				let player = origin.sourceEntity as Player
 
+				// if the entity who ran this command is not a player, return an error
 				if (!util.minecraftChecks.isPlayer(player))
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'This command must be run by a player.'
 					}
 
-				let entry = state.playerWrapper.getPlayerEntry(player.persistentId)
+				// get wrapped player object for the player
+				let wPlayer = state.playerWrapper.getPlayerEntry(player.persistentId)
 
-				// if there is no entry attached to this player, skip
-				if (!entry)
+				// if there is no entry attached to this player, skip & return an error
+				if (!wPlayer)
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'There was an error.'
 					}
 
+				// for any one possible value of `command`...
 				switch (command) {
 					case 'reset_shop':
+						// reset the shop's stock & costs
 						state.shop.reset()
+						break
 				}
 
 				// send success code
@@ -72,30 +78,35 @@ export const COMMANDS: Record<CommandCategoryIdentifier, Command[]> = {
 			permission: CommandPermissionLevel.Any,
 			params: {},
 			function: (origin): CustomCommandResult => {
+				// get entity who ran this command
 				let player = origin.sourceEntity as Player
 
+				// if the entity who ran this command is not a player, skip & return an error
 				if (!util.minecraftChecks.isPlayer(player))
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'This command must be run by a player.'
 					}
 
-				let entry = state.playerWrapper.getPlayerEntry(player.persistentId)
+				// get wrapped player object for the player
+				let wPlayer = state.playerWrapper.getPlayerEntry(player.persistentId)
 
-				// if there is no entry attached to this player, skip
-				if (!entry)
+				// if there is no entry attached to this player, skip & return an error
+				if (!wPlayer)
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'There was an error.'
 					}
 
-				if (entry.timers.combat.value > 0)
+				// if this player is currently in combat, skip & return an error 
+				if (wPlayer.timers.combat.value > 0)
 					return {
 						status: CustomCommandStatus.Failure,
-						message: 'You cannot open the shop whilst in combat!'
+						message: 'You cannot run this command whilst in combat!'
 					}
 
-				state.shop.uiOpenShop(entry)
+				// open the shop UI for this player
+				state.shop.uiOpenShop(wPlayer)
 
 				// send success code
 				return { status: CustomCommandStatus.Success }
@@ -107,24 +118,35 @@ export const COMMANDS: Record<CommandCategoryIdentifier, Command[]> = {
 			permission: CommandPermissionLevel.Any,
 			params: {},
 			function: (origin): CustomCommandResult => {
+				// get entity who ran this command
 				let player = origin.sourceEntity as Player
 
+				// if the entity who ran this command is not a player, return an error
 				if (!util.minecraftChecks.isPlayer(player))
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'This command must be run by a player.'
 					}
 				
-				let entry = state.playerWrapper.getPlayerEntry(player.persistentId)
+				// get wrapped player object for the player
+				let wPlayer = state.playerWrapper.getPlayerEntry(player.persistentId)
 
-				// if there is no entry attached to this player, skip
-				if (!entry)
+				// if there is no entry attached to this player, skip & return an error
+				if (!wPlayer)
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'There was an error.'
 					}
 
-				player.sendMessage(`\xa7aYour balance is\xa7i: \xa7f${entry.balance.toFixed(2)}`)
+				// if this player is currently in combat, skip & return an error 
+				if (wPlayer.timers.combat.value > 0)
+					return {
+						status: CustomCommandStatus.Failure,
+						message: 'You cannot run this command whilst in combat!'
+					}
+
+				// show the player's balance in chat
+				player.sendMessage(`\xa7aYour balance is\xa7i: \xa7f${wPlayer.balance.toFixed(2)}`)
 
 				// send success code
 				return { status: CustomCommandStatus.Success }
@@ -146,48 +168,54 @@ export const COMMANDS: Record<CommandCategoryIdentifier, Command[]> = {
 				]
 			},
 			function: (origin, area): CustomCommandResult => {
+				// get entity who ran this command
 				let player = origin.sourceEntity as Player
 
+				// if the entity who ran this command is not a player, return an error
 				if (!util.minecraftChecks.isPlayer(player))
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'This command must be run by a player.'
 					}
-
 				
-				let entry = state.playerWrapper.getPlayerEntry(player.persistentId)
+				// get wrapped player object for the player
+				let wPlayer = state.playerWrapper.getPlayerEntry(player.persistentId)
 
-				// if there is no entry attached to this player, skip
-				if (!entry)
+				// if there is no entry attached to this player, skip & return an error
+				if (!wPlayer)
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'There was an error.'
 					}
 
-				if (entry.timers.combat.value > 0)
+				// if this player is currently in combat, skip & return an error 
+				if (wPlayer.timers.combat.value > 0)
 					return {
 						status: CustomCommandStatus.Failure,
-						message: 'You cannot teleport whilst in combat!'
+						message: 'You cannot run this command whilst in combat!'
 					}
 
-				if (entry.currentArea === area)
+				// if the player is already in the area they're trying to go to, skip & return an error
+				if (wPlayer.currentArea === area)
 					return {
 						status: CustomCommandStatus.Failure,
 						message: 'You are already in this area.'
 					}
 
+				// for any one possible value of `area`...
 				switch (area) {
 					case 'lobby':
 						system.run(() => {
 							// if the player is in the `generators` area...
-							if (entry.currentArea === 'generators') {
+							if (wPlayer.currentArea === 'generators') {
 								// destroy this player's area
 								state.playerWrapper.deleteGenerators(player.persistentId)
 							}
 
 							// send the player to the lobby
-							entry.gotoLobby()
+							wPlayer.gotoLobby()
 							
+							// `system.run(...)` is used due to restricted execution
 							system.run(() => 
 								// play the teleport sound
 								player.playSound('entity.player.teleport')
@@ -200,8 +228,9 @@ export const COMMANDS: Record<CommandCategoryIdentifier, Command[]> = {
 							await state.playerWrapper.createGenerators(player.persistentId)
 							
 							// send the player to that area
-							entry.gotoGenerators()
+							wPlayer.gotoGenerators()
 							
+							// `system.run(...)` is used due to restricted execution
 							system.run(() => 
 								// play the teleport sound
 								player.playSound('entity.player.teleport')
@@ -211,14 +240,15 @@ export const COMMANDS: Record<CommandCategoryIdentifier, Command[]> = {
 					case 'arena':
 						system.run(() => {
 							// if the player is in the `generators` area...
-							if (entry.currentArea === 'generators') {
+							if (wPlayer.currentArea === 'generators') {
 								// destroy this player's area
 								state.playerWrapper.deleteGenerators(player.persistentId)
 							}
-
-							// send the player to the lobby
-							entry.gotoArena()
 							
+							// send the player to the lobby
+							wPlayer.gotoArena()
+							
+							// `system.run(...)` is used due to restricted execution
 							system.run(() => 
 								// play the teleport sound
 								player.playSound('entity.player.teleport')
@@ -226,6 +256,8 @@ export const COMMANDS: Record<CommandCategoryIdentifier, Command[]> = {
 						})
 						break
 				}
+
+				// send success message
 				return {
 					status: CustomCommandStatus.Success,
 					message: '§iTeleporting...'
