@@ -196,15 +196,19 @@ export function reset() {
  * @param amount The amount of this item to buy.
  */
 export function buyItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIdentifier, item: ShopItem, amount: number) {
+	// if the shop item is unavailable, skip
 	if (!item)
 		return
 
+	// if the item is out of stock, skip
 	if (item.stock !== undefined && item.stock <= 0)
 		throw 'This item is out of stock!'
 
+	// if there is not enough stock to buy this amount of items, max the amount bought to the stock
 	if (item.stock !== undefined && amount > item.stock)
-		throw 'There\'s not enough stock left to buy this item!'
+		amount = item.stock
 
+	// if the amount of items to buy is `0` or less, skip
 	if (amount <= 0)
 		return
 
@@ -216,19 +220,26 @@ export function buyItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIdent
 	if (!container)
 		return
 
+	// calculate the cost of this purchase
 	let cost = calculateCost(item, amount)
 
+	// if the player doesn't have enough money to buy this, skip & send a message
 	if (wPlayer.balance < cost)
 		throw 'You don\'t have enough money to buy this item!'
 
+	// remove some money from the player's balance
 	wPlayer.balance -= cost
 
+	// if this item's stock is available...
 	if (item.stock !== undefined) {
-		// set stock
+		// remove some stock for this item
 		item.stock -= amount
+
+		// update the dynamic property for this item's stock
 		world.setDynamicProperty(`eg:shop.${category}.${item.item}.stock`, item.stock)
 	}
 
+	// add the item to the player's inventory
 	container.addItem(new ItemStack(item.item, amount))
 }
 
@@ -240,6 +251,7 @@ export function buyItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIdent
  * @param amount The amount of this item to sell.
  */
 export function sellItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIdentifier, item: ShopItem, amount: number) {
+	// if the amount of items to sell is `0` or less, skip
 	if (amount <= 0)
 		return
 
@@ -254,19 +266,25 @@ export function sellItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIden
 	// get how many of this item the player has
 	let count = util.inventory.countItems(container, item.item)
 
-	// if the player doesn't have enough to suffice the amount...
+	// if the player doesn't have enough to suffice the amount, skip & send a message
 	if (count === 0)
 		throw 'You don\'t have any of that item!'
 
+	// get the number of items sold
 	let sold = util.inventory.removeItems(container, item.item, amount)
 
+	// calculate the cost of this request
 	let cost = calculateCost(item, sold)
 
+	// add some money to the player's balance
 	wPlayer.balance += cost
 
+	// if this item's stock is available...
 	if (item.stock !== undefined) {
-		// set stock
+		// add some stock for this item
 		item.stock += sold
+
+		// update the dynamic property for this item's stock
 		world.setDynamicProperty(`eg:shop.${category}.${item.item}.stock`, item.stock)
 	}
 }
