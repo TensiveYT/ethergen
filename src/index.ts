@@ -188,9 +188,11 @@ export const EtherGen = new class {
 				player.onScreenDisplay.setActionBar(`§eCombat§i: §f${((entry.timers.combat.value / server.TicksPerSecond).toFixed(2))}s`)
 			entry.tick()
 
-			if (server.system.currentTick % (600 * server.TicksPerSecond) === 0) {
-				state.shop.tick()
-			}
+			
+		}
+
+		if (server.system.currentTick % (600 * server.TicksPerSecond) === 0) {
+			state.shop.tick()
 		}
     }
     onInit() {
