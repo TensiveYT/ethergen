@@ -188,6 +188,13 @@ export function reset() {
 	}
 }
 
+/**
+ * Make a player buy an item.
+ * @param wPlayer The wrapped player object to make buy an item.
+ * @param category The category of the item to buy.
+ * @param item The item to buy.
+ * @param amount The amount of this item to buy.
+ */
 export function buyItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIdentifier, item: ShopItem, amount: number) {
 	if (!item)
 		return
@@ -225,6 +232,13 @@ export function buyItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIdent
 	container.addItem(new ItemStack(item.item, amount))
 }
 
+/**
+ * Make a player sell an item.
+ * @param wPlayer The wrapped player object to make sell an item.
+ * @param category The category of the item to sell.
+ * @param item The item to sell.
+ * @param amount The amount of this item to sell.
+ */
 export function sellItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIdentifier, item: ShopItem, amount: number) {
 	if (amount <= 0)
 		return
@@ -241,26 +255,35 @@ export function sellItem(wPlayer: PlayerWrapperEntry, category: ShopCategoryIden
 	let count = util.inventory.countItems(container, item.item)
 
 	// if the player doesn't have enough to suffice the amount...
-	if (count < amount)
-		throw 'You don\'t have enough of that item to sell this much!'
+	if (count === 0)
+		throw 'You don\'t have any of that item!'
 
-	let cost = calculateCost(item, amount)
+	let sold = util.inventory.removeItems(container, item.item, amount)
+
+	let cost = calculateCost(item, sold)
 
 	wPlayer.balance += cost
 
 	if (item.stock !== undefined) {
 		// set stock
-		item.stock += amount
+		item.stock += sold
 		world.setDynamicProperty(`eg:shop.${category}.${item.item}.stock`, item.stock)
 	}
-
-	util.inventory.removeItems(container, item.item, amount)
 }
 
+/**
+ * Calculate the cost to buy/sell a specified amount of any one shop item.
+ * @param item The shop item to calculate for.
+ * @param amount The amount of the item to calculate for.
+ */
 export function calculateCost(item: ShopItem, amount: number) {
 	return (item.baseCost / (item.stock ?? item.defaultStock)) * amount
 }
 
+/**
+ * Open the shop UI for any one player.
+ * @param player The wrapped player object to open the UI for.
+ */
 export function uiOpenShop(player: PlayerWrapperEntry) {
 	// create form
 	{
@@ -309,6 +332,10 @@ export function uiOpenShop(player: PlayerWrapperEntry) {
 	)
 }
 
+/**
+ * Open the shop item list UI for any one player.
+ * @param player The wrapped player object to open the UI for.
+ */
 export function uiOpenCategory(player: PlayerWrapperEntry, category: ShopCategoryIdentifier) {
 	// create form
 	{
@@ -366,6 +393,10 @@ export function uiOpenCategory(player: PlayerWrapperEntry, category: ShopCategor
 	)
 }
 
+/**
+ * Open the shop buying prompt UI for any one player.
+ * @param player The wrapped player object to open the UI for.
+ */
 export function uiOpenItem(player: PlayerWrapperEntry, category: ShopCategoryIdentifier, item: ShopItem) {
 	// create form
 	{
@@ -497,6 +528,9 @@ export function uiOpenItem(player: PlayerWrapperEntry, category: ShopCategoryIde
 	)
 }
 
+/**
+ * Restock the shop.
+ */
 export function tick() {
 	for (let category in shopItems) {
 		for (let item of shopItems[category as ShopCategoryIdentifier]) {
