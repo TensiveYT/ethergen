@@ -15,6 +15,10 @@ export const EtherGen = new class {
     /* Event listeners */
     worldEvents = {
         before: {
+			chatSend: (e: server.ChatSendBeforeEvent) => {
+				e.cancel = true
+				server.world.sendMessage(`${e.sender.name}\xa7r\xa7i: \xa7r${e.message}`)
+			},
             /* World BeforeEvent listeners go here. */
 			playerBreakBlock: (e: server.PlayerBreakBlockBeforeEvent) => {
 				// get event properties

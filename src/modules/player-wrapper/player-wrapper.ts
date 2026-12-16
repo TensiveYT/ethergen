@@ -145,7 +145,7 @@ export const playerWrapper = new class PlayerWrapper {
 	 */
 	getPlayerEntry(playerID: string): PlayerWrapperEntry | undefined {
 		// find this wrapped player from `playerID`
-		return this.players.find(entry => entry.player.persistentId === playerID)
+		return this.players.find(entry => entry.player.isValid && entry.player.persistentId === playerID)
 	}
 
 	/**
