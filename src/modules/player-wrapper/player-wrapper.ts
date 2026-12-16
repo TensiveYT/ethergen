@@ -136,7 +136,7 @@ export const playerWrapper = new class PlayerWrapper {
 	 */
 	removePlayer(playerID: string): void {
 		// remove this player associated with `playerID` from the list of wrapped players
-		this.players.splice(this.players.findIndex(entry => entry.player.persistentId === playerID), -1)
+		this.players.splice(this.players.findIndex(entry => entry.player.isValid && entry.player.persistentId === playerID), -1)
 	}
 
 	/**
